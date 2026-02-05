@@ -1,0 +1,3566 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0d4a32">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="description" content="نظام الذكاء الاصطناعي لإدارة مزارع تسمين العجول">
+    <title>يومية المزارع AI Pro Max</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css ">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js "></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.19.3/package/dist/xlsx.full.min.js "></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js "></script>
+    <script src="cdn.jsdelivr.net/npm/chart.js "></script>
+    
+    <!-- ==========================================
+         شرح شامل لكيفية عمل الكود:
+         
+         1. CSS المتغيرات (Variables):
+            - :root يحتوي على ألوان التطبيق الأساسية
+            - يمكن تغييرها ديناميكياً عبر JavaScript لتغيير الثيم
+            
+         2. هيكل الصفحة:
+            - header: شريط العنوان الثابت
+            - main-content: المحتوى الرئيسي المتغير
+            - modals: النوافذ المنبثقة (hidden by default)
+            - bottom-nav: شريط التنقل السفلي
+            
+         3. نظام التخزين:
+            - localStorage لتخزين البيانات محلياً
+            - يمكن ترقيته إلى IndexedDB للبيانات الكبيرة
+            
+         4. الأداء:
+            - CSS Grid و Flexbox للتخطيط
+            - will-change للعناصر المتحركة
+            - lazy loading للصور (إن وجدت)
+            
+         5. التحويل لتطبيق Android:
+            - استخدم Capacitor أو Cordova
+            - أو PWA مع WebAPK
+            - أو React Native مع WebView
+            
+         6. الاستضافة السحابية:
+            - Firebase (Real-time DB)
+            - Supabase (PostgreSQL)
+            - أو MongoDB Atlas
+    ========================================== -->
+    
+    <style>
+        /* ==========================================
+           نظام الثيمات الديناميكي
+           يمكن إضافة أنماط جديدة هنا
+        ========================================== */
+        :root {
+            /* الثيم الافتراضي (أخضر) */
+            --primary-dark: #0d4a32;
+            --primary: #1a6b4a;
+            --primary-light: #2d9d6e;
+            --accent: #ff9f1c;
+            --accent-light: #ffbf69;
+            --success: #2ec4b6;
+            --warning: #e71d36;
+            --info: #3a86ff;
+            --bg-dark: #0a192f;
+            --bg-light: #f8fafc;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --glass: rgba(255, 255, 255, 0.1);
+            --shadow-1: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-2: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --shadow-3: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            --radius: 24px;
+            --bg-gradient-start: #f0fdf4;
+            --bg-gradient-end: #ecfdf5;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+        }
+
+        /* الثيم الأزرق المحيطي */
+        [data-theme="ocean"] {
+            --primary-dark: #0c4a6e;
+            --primary: #0369a1;
+            --primary-light: #0ea5e9;
+            --bg-gradient-start: #f0f9ff;
+            --bg-gradient-end: #e0f2fe;
+            --accent: #f97316;
+        }
+
+        /* الثيم الداكن (Dark Mode) */
+        [data-theme="dark"] {
+            --primary-dark: #064e3b;
+            --primary: #059669;
+            --primary-light: #10b981;
+            --bg-gradient-start: #0f172a;
+            --bg-gradient-end: #1e293b;
+            --card-bg: rgba(30, 41, 59, 0.95);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        /* الثيم الذهبي الصحراوي */
+        [data-theme="desert"] {
+            --primary-dark: #78350f;
+            --primary: #b45309;
+            --primary-light: #d97706;
+            --bg-gradient-start: #fffbeb;
+            --bg-gradient-end: #fef3c7;
+            --accent: #059669;
+        }
+
+        /* الثيم الأرجواني */
+        [data-theme="purple"] {
+            --primary-dark: #581c87;
+            --primary: #7c3aed;
+            --primary-light: #a855f7;
+            --bg-gradient-start: #faf5ff;
+            --bg-gradient-end: #f3e8ff;
+            --accent: #f59e0b;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tajawal', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            overflow-x: hidden;
+            transition: background 0.5s ease;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-light);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+        
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.4;
+        }
+        
+        .floating-shapes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+        
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            animation: float 20s infinite;
+            opacity: 0.1;
+        }
+        
+        .shape-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--primary);
+            top: -200px;
+            right: -100px;
+            animation-delay: 0s;
+        }
+        
+        .shape-2 {
+            width: 300px;
+            height: 300px;
+            background: var(--accent);
+            bottom: -100px;
+            left: -100px;
+            animation-delay: 5s;
+        }
+        
+        .shape-3 {
+            width: 200px;
+            height: 200px;
+            background: var(--success);
+            top: 50%;
+            right: 10%;
+            animation-delay: 10s;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(180deg); }
+        }
+        
+        /* Header Ultra Modern */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+            padding: 15px 20px;
+            box-shadow: var(--shadow-3);
+            backdrop-filter: blur(20px);
+        }
+        
+        .header-content {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .logo-icon::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shine 3s infinite;
+        }
+        
+        @keyframes shine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .logo-text h1 {
+            color: white;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        
+        .logo-text span {
+            color: rgba(255,255,255,0.7);
+            font-size: 11px;
+            font-weight: 500;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .header-btn {
+            width: 45px;
+            height: 45px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 14px;
+            color: white;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+        
+        .header-btn:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+        
+        .header-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .header-btn .badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--warning);
+            color: white;
+            font-size: 10px;
+            padding: 3px 6px;
+            border-radius: 10px;
+            font-weight: 700;
+            animation: pulse-badge 2s infinite;
+        }
+        
+        @keyframes pulse-badge {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        /* Main Content */
+        .main-content {
+            margin-top: 90px;
+            padding: 20px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            padding-bottom: 100px;
+        }
+        
+        /* AI Dashboard Card */
+        .ai-dashboard {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 50%, var(--primary-light) 100%);
+            border-radius: var(--radius);
+            padding: 25px;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(26, 107, 74, 0.4);
+        }
+        
+        .ai-dashboard::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 30s linear infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .ai-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .ai-avatar {
+            width: 70px;
+            height: 70px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            position: relative;
+        }
+        
+        .ai-avatar::after {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 26px;
+            padding: 3px;
+            background: linear-gradient(45deg, var(--accent), var(--success));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            animation: border-rotate 3s linear infinite;
+        }
+        
+        @keyframes border-rotate {
+            to { transform: rotate(360deg); }
+        }
+        
+        .ai-status {
+            width: 14px;
+            height: 14px;
+            background: #2ec4b6;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            border: 3px solid var(--primary);
+            animation: blink 2s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .ai-info h2 {
+            color: white;
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+        
+        .ai-info p {
+            color: rgba(255,255,255,0.8);
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: #2ec4b6;
+            border-radius: 50%;
+            animation: pulse-live 1.5s infinite;
+        }
+        
+        @keyframes pulse-live {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.5; }
+        }
+        
+        .ai-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .ai-metric {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 20px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+        
+        .ai-metric:hover {
+            background: rgba(255,255,255,0.15);
+            transform: translateY(-3px);
+        }
+        
+        .ai-metric-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .ai-metric-label {
+            color: rgba(255,255,255,0.7);
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .ai-metric-trend {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .trend-up {
+            background: rgba(46, 196, 182, 0.2);
+            color: #2ec4b6;
+        }
+        
+        .trend-down {
+            background: rgba(231, 29, 54, 0.2);
+            color: #e71d36;
+        }
+        
+        .ai-metric-value {
+            color: white;
+            font-size: 28px;
+            font-weight: 900;
+            margin-bottom: 5px;
+        }
+        
+        .ai-metric-sub {
+            color: rgba(255,255,255,0.6);
+            font-size: 12px;
+        }
+        
+        /* Quick Stats Grid */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-card-pro {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow-1);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            color: var(--text-primary);
+        }
+        
+        .stat-card-pro::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+        }
+        
+        .stat-card-pro.sat::before {
+            background: linear-gradient(90deg, #ff9f1c, #ffbf69);
+        }
+        
+        .stat-card-pro.conv::before {
+            background: linear-gradient(90deg, #3a86ff, #4361ee);
+        }
+        
+        .stat-card-pro.period::before {
+            background: linear-gradient(90deg, #9b5de5, #f15bb5);
+        }
+        
+        .stat-card-pro:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: var(--shadow-3);
+        }
+        
+        .stat-icon-wrap {
+            width: 55px;
+            height: 55px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, rgba(26, 107, 74, 0.1) 0%, rgba(26, 107, 74, 0.05) 100%);
+            color: var(--primary);
+        }
+        
+        .stat-card-pro.sat .stat-icon-wrap {
+            background: linear-gradient(135deg, rgba(255, 159, 28, 0.1) 0%, rgba(255, 159, 28, 0.05) 100%);
+            color: #ff9f1c;
+        }
+        
+        .stat-card-pro.conv .stat-icon-wrap {
+            background: linear-gradient(135deg, rgba(58, 134, 255, 0.1) 0%, rgba(58, 134, 255, 0.05) 100%);
+            color: #3a86ff;
+        }
+        
+        .stat-card-pro.period .stat-icon-wrap {
+            background: linear-gradient(135deg, rgba(155, 93, 229, 0.1) 0%, rgba(155, 93, 229, 0.05) 100%);
+            color: #9b5de5;
+        }
+        
+        .stat-value-pro {
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+            letter-spacing: -1px;
+        }
+        
+        .stat-label-pro {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+        
+        .stat-chart-mini {
+            height: 40px;
+            margin-top: 15px;
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+        }
+        
+        .mini-bar-pro {
+            flex: 1;
+            background: linear-gradient(to top, var(--primary), var(--primary-light));
+            border-radius: 4px 4px 0 0;
+            opacity: 0.7;
+            transition: all 0.3s;
+            animation: grow-bar 1s ease-out;
+        }
+        
+        @keyframes grow-bar {
+            from { height: 0 !important; }
+        }
+        
+        /* Action Buttons */
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        
+        .action-btn-pro {
+            background: var(--card-bg);
+            border: none;
+            border-radius: 20px;
+            padding: 20px 10px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: var(--shadow-1);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            color: var(--text-primary);
+        }
+        
+        .action-btn-pro::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 0;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            transition: height 0.4s;
+            z-index: 0;
+        }
+        
+        .action-btn-pro:hover::before {
+            height: 100%;
+        }
+        
+        .action-btn-pro i {
+            font-size: 26px;
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: block;
+            position: relative;
+            z-index: 1;
+            transition: all 0.3s;
+        }
+        
+        .action-btn-pro span {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            position: relative;
+            z-index: 1;
+            transition: all 0.3s;
+        }
+        
+        .action-btn-pro:hover i,
+        .action-btn-pro:hover span {
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .action-btn-pro:active {
+            transform: scale(0.95);
+        }
+        
+        /* Smart Insights */
+        .insights-section {
+            margin-bottom: 25px;
+        }
+        
+        .section-title-pro {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .insights-scroll {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            scroll-snap-type: x mandatory;
+        }
+        
+        .insights-scroll::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .insight-card {
+            min-width: 280px;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow-1);
+            scroll-snap-align: start;
+            border-right: 4px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .insight-card:hover {
+            transform: translateX(-5px);
+        }
+        
+        .insight-card.warning {
+            border-right-color: #ff9f1c;
+            background: linear-gradient(to left, #fffbeb, var(--card-bg));
+        }
+        
+        .insight-card.danger {
+            border-right-color: #e71d36;
+            background: linear-gradient(to left, #fef2f2, var(--card-bg));
+        }
+        
+        .insight-card.success {
+            border-right-color: #2ec4b6;
+            background: linear-gradient(to left, #f0fdf4, var(--card-bg));
+        }
+        
+        .insight-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .insight-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        
+        .insight-card.warning .insight-icon {
+            background: #fffbeb;
+            color: #f59e0b;
+        }
+        
+        .insight-card.danger .insight-icon {
+            background: #fef2f2;
+            color: #ef4444;
+        }
+        
+        .insight-card.success .insight-icon {
+            background: #f0fdf4;
+            color: #10b981;
+        }
+        
+        .insight-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 3px;
+        }
+        
+        .insight-time {
+            font-size: 11px;
+            color: #94a3b8;
+        }
+        
+        .insight-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+        
+        /* Records Section */
+        .records-section-pro {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow-1);
+            color: var(--text-primary);
+        }
+        
+        .records-header-pro {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+        
+        .records-title-pro {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+        
+        .records-filters {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .filter-chip {
+            padding: 8px 16px;
+            border: none;
+            background: #f1f5f9;
+            border-radius: 25px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .filter-chip.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(26, 107, 74, 0.3);
+        }
+        
+        .search-box-pro {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .search-box-pro input {
+            width: 100%;
+            padding: 16px 50px 16px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            font-size: 15px;
+            transition: all 0.3s;
+            background: #f8fafc;
+            color: var(--text-primary);
+        }
+        
+        .search-box-pro input:focus {
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(26, 107, 74, 0.1);
+            outline: none;
+        }
+        
+        .search-box-pro i {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 18px;
+        }
+        
+        /* Record Cards Pro */
+        .record-list-pro {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .record-card-pro {
+            background: linear-gradient(135deg, var(--card-bg) 0%, var(--bg-light) 100%);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border: 1px solid #f1f5f9;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            color: var(--text-primary);
+        }
+        
+        .record-card-pro::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 6px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--primary), var(--primary-light));
+            transition: width 0.3s;
+        }
+        
+        .record-card-pro.excellent::before {
+            background: linear-gradient(to bottom, #10b981, #34d399);
+        }
+        
+        .record-card-pro.good::before {
+            background: linear-gradient(to bottom, #3b82f6, #60a5fa);
+        }
+        
+        .record-card-pro.warning::before {
+            background: linear-gradient(to bottom, #f59e0b, #fbbf24);
+        }
+        
+        .record-card-pro.danger::before {
+            background: linear-gradient(to bottom, #ef4444, #f87171);
+        }
+        
+        .record-card-pro:hover::before {
+            width: 10px;
+        }
+        
+        .record-card-pro:hover {
+            transform: translateX(-10px) translateY(-5px);
+            box-shadow: var(--shadow-3);
+        }
+        
+        .record-header-pro {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+        
+        .record-farm-name {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+        
+        .record-date-pro {
+            font-size: 13px;
+            color: #94a3b8;
+            background: #f1f5f9;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        
+        .record-badges-pro {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .badge-pro {
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        .badge-sat-pro {
+            background: linear-gradient(135deg, #fffbeb, #fef3c7);
+            color: #d97706;
+        }
+        
+        .badge-conv-pro {
+            background: linear-gradient(135deg, #eff6ff, #dbeafe);
+            color: #2563eb;
+        }
+        
+        .badge-period-pro {
+            background: linear-gradient(135deg, #faf5ff, #f3e8ff);
+            color: #7c3aed;
+        }
+        
+        .badge-health-pro {
+            background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+            color: #16a34a;
+        }
+        
+        .record-stats-pro {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .r-stat-pro {
+            text-align: center;
+            padding: 15px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        
+        .r-stat-pro label {
+            display: block;
+            font-size: 11px;
+            color: #94a3b8;
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+        
+        .r-stat-pro value {
+            font-size: 20px;
+            font-weight: 900;
+            color: var(--text-primary);
+        }
+        
+        .record-details-pro {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .detail-item-pro {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: #f8fafc;
+            border-radius: 12px;
+            font-size: 14px;
+        }
+        
+        .detail-item-pro span {
+            color: #64748b;
+            font-weight: 500;
+        }
+        
+        .detail-item-pro strong {
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+        
+        .progress-section {
+            margin-bottom: 20px;
+        }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        .progress-header span:first-child {
+            color: #64748b;
+        }
+        
+        .progress-header span:last-child {
+            color: var(--text-primary);
+        }
+        
+        .progress-bar-pro {
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-fill-pro {
+            height: 100%;
+            border-radius: 6px;
+            background: linear-gradient(90deg, #ff9f1c, #ffbf69);
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-fill-pro::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: shimmer-pro 2s infinite;
+        }
+        
+        @keyframes shimmer-pro {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .record-notes-pro {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border-right: 3px solid #e2e8f0;
+        }
+        
+        .record-actions-pro {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .record-actions-pro button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+        
+        .btn-edit-pro {
+            background: linear-gradient(135deg, #eff6ff, #dbeafe);
+            color: #2563eb;
+        }
+        
+        .btn-edit-pro:hover {
+            background: #2563eb;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+        }
+        
+        .btn-del-pro {
+            background: linear-gradient(135deg, #fef2f2, #fee2e2);
+            color: #dc2626;
+        }
+        
+        .btn-del-pro:hover {
+            background: #dc2626;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(220, 38, 38, 0.3);
+        }
+        
+        /* FAB Pro */
+        .fab-pro {
+            position: fixed;
+            bottom: 100px;
+            left: 25px;
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #ff9f1c, #ff6b35);
+            border: none;
+            border-radius: 24px;
+            color: white;
+            font-size: 28px;
+            box-shadow: 0 10px 30px rgba(255, 159, 28, 0.4);
+            cursor: pointer;
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 4px solid rgba(255,255,255,0.2);
+        }
+        
+        .fab-pro:hover {
+            transform: scale(1.1) rotate(90deg);
+            box-shadow: 0 15px 40px rgba(255, 159, 28, 0.5);
+        }
+        
+        .fab-pro:active {
+            transform: scale(0.95);
+        }
+        
+        /* Bottom Navigation Pro */
+        .bottom-nav-pro {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            padding: 15px 25px 25px;
+            display: flex;
+            justify-content: space-around;
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.1);
+            z-index: 1000;
+            border-top: 1px solid #f1f5f9;
+        }
+        
+        .nav-item-pro {
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            color: #94a3b8;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            padding: 10px 20px;
+            border-radius: 16px;
+            position: relative;
+        }
+        
+        .nav-item-pro i {
+            font-size: 24px;
+            transition: all 0.3s;
+        }
+        
+        .nav-item-pro.active {
+            color: var(--primary);
+            background: linear-gradient(135deg, rgba(26, 107, 74, 0.1), rgba(26, 107, 74, 0.05));
+        }
+        
+        .nav-item-pro.active i {
+            transform: translateY(-5px);
+        }
+        
+        .nav-item-pro.active::before {
+            content: '';
+            position: absolute;
+            bottom: 5px;
+            width: 4px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 50%;
+        }
+        
+        /* Modals Pro */
+        .modal-pro {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            justify-content: flex-end;
+            align-items: flex-end;
+            backdrop-filter: blur(8px);
+        }
+        
+        .modal-pro.active {
+            display: flex;
+        }
+        
+        .modal-content-pro {
+            background: var(--card-bg);
+            width: 100%;
+            height: 95vh;
+            border-radius: 32px 32px 0 0;
+            padding: 30px;
+            overflow-y: auto;
+            animation: slide-up-pro 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            color: var(--text-primary);
+        }
+        
+        @keyframes slide-up-pro {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .modal-header-pro {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #f1f5f9;
+        }
+        
+        .modal-title-pro {
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--text-primary);
+        }
+        
+        .close-btn-pro {
+            width: 50px;
+            height: 50px;
+            background: #f1f5f9;
+            border: none;
+            border-radius: 16px;
+            color: #64748b;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .close-btn-pro:hover {
+            background: #fef2f2;
+            color: #dc2626;
+            transform: rotate(90deg);
+        }
+        
+        /* Form Styles Pro */
+        .form-section-pro {
+            background: var(--bg-light);
+            border-radius: 24px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+        
+        .form-section-title-pro {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-group-pro {
+            margin-bottom: 20px;
+        }
+        
+        .form-group-pro label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #475569;
+        }
+        
+        .input-wrapper {
+            position: relative;
+        }
+        
+        .form-control-pro {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: var(--card-bg);
+            color: var(--text-primary);
+        }
+        
+        .form-control-pro:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 5px rgba(26, 107, 74, 0.1);
+            outline: none;
+        }
+        
+        .input-icon-pro {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 18px;
+        }
+        
+        .input-wrapper .form-control-pro {
+            padding-right: 50px;
+        }
+        
+        .input-grid-pro {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        /* Auto Calc Box Pro */
+        .calc-box-pro {
+            background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
+            border: 2px solid #e9d5ff;
+            border-radius: 24px;
+            padding: 30px;
+            margin: 30px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .calc-box-pro::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(147, 51, 234, 0.05) 0%, transparent 70%);
+            animation: rotate-slow 20s linear infinite;
+        }
+        
+        @keyframes rotate-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .calc-header-pro {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .calc-header-pro i {
+            font-size: 28px;
+            color: #9333ea;
+        }
+        
+        .calc-header-pro h4 {
+            font-size: 18px;
+            font-weight: 800;
+            color: #581c87;
+        }
+        
+        .calc-grid-pro {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .calc-item-pro {
+            background: rgba(255,255,255,0.9);
+            padding: 25px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            backdrop-filter: blur(10px);
+        }
+        
+        .calc-item-pro label {
+            font-size: 13px;
+            color: #7c3aed;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 10px;
+        }
+        
+        .calc-item-pro value {
+            font-size: 36px;
+            font-weight: 900;
+            color: #581c87;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .calc-item-pro unit {
+            font-size: 12px;
+            color: #9333ea;
+            font-weight: 600;
+        }
+        
+        /* Saturation Box Pro */
+        .sat-box-pro {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border: 2px solid #fcd34d;
+            border-radius: 24px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+        
+        .sat-header-pro {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        
+        .sat-header-pro i {
+            font-size: 28px;
+            color: #d97706;
+        }
+        
+        .sat-header-pro h4 {
+            font-size: 18px;
+            font-weight: 800;
+            color: #92400e;
+        }
+        
+        .sat-inputs-pro {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .sat-input-group {
+            position: relative;
+        }
+        
+        .sat-input-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #92400e;
+            margin-bottom: 10px;
+        }
+        
+        .sat-input-group input {
+            background: var(--card-bg);
+            border-color: #fcd34d;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 800;
+        }
+        
+        .sat-input-group input:focus {
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.1);
+        }
+        
+        .sat-preview-pro {
+            background: rgba(255,255,255,0.9);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .sat-total-label {
+            font-size: 14px;
+            color: #78716c;
+            margin-bottom: 10px;
+        }
+        
+        .sat-total-value {
+            font-size: 48px;
+            font-weight: 900;
+            color: #d97706;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .progress-pro {
+            height: 14px;
+            background: #fef3c7;
+            border-radius: 7px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-fill-pro-sat {
+            height: 100%;
+            background: linear-gradient(90deg, #fbbf24, #f59e0b, #d97706);
+            border-radius: 7px;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+        
+        .progress-fill-pro-sat::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: shimmer-fast 1.5s infinite;
+        }
+        
+        @keyframes shimmer-fast {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        /* Button Primary Pro */
+        .btn-primary-pro {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            border: none;
+            border-radius: 18px;
+            font-size: 18px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: all 0.4s;
+            box-shadow: 0 10px 30px rgba(26, 107, 74, 0.3);
+            margin-top: 10px;
+        }
+        
+        .btn-primary-pro:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(26, 107, 74, 0.4);
+        }
+        
+        .btn-primary-pro:active {
+            transform: scale(0.98);
+        }
+        
+        /* Toast Pro */
+        .toast-pro {
+            position: fixed;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-150px);
+            padding: 20px 30px;
+            border-radius: 20px;
+            color: white;
+            font-weight: 700;
+            z-index: 3000;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+        }
+        
+        .toast-pro.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        
+        .toast-pro.success {
+            background: linear-gradient(135deg, #10b981, #34d399);
+        }
+        
+        .toast-pro.error {
+            background: linear-gradient(135deg, #ef4444, #f87171);
+        }
+        
+        .toast-pro.warning {
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            color: #78350f;
+        }
+        
+        /* Loading Pro */
+        .loading-pro {
+            position: fixed;
+            inset: 0;
+            background: rgba(255,255,255,0.95);
+            z-index: 5000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            backdrop-filter: blur(10px);
+        }
+        
+        .loading-pro.active {
+            display: flex;
+        }
+        
+        .spinner-pro {
+            width: 80px;
+            height: 80px;
+            border: 5px solid #f1f5f9;
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin-pro 1s linear infinite;
+            position: relative;
+        }
+        
+        .spinner-pro::before {
+            content: '';
+            position: absolute;
+            inset: -10px;
+            border: 5px solid transparent;
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin-pro 2s linear infinite reverse;
+        }
+        
+        @keyframes spin-pro {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading-text-pro {
+            margin-top: 25px;
+            color: var(--primary);
+            font-size: 18px;
+            font-weight: 800;
+        }
+        
+        /* Empty State Pro */
+        .empty-pro {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        
+        .empty-icon-pro {
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            font-size: 60px;
+            color: #cbd5e1;
+            animation: float-empty 3s ease-in-out infinite;
+        }
+        
+        @keyframes float-empty {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        .empty-pro h3 {
+            font-size: 22px;
+            color: #475569;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+        
+        .empty-pro p {
+            color: #94a3b8;
+            font-size: 15px;
+        }
+        
+        /* Chart Container Pro */
+        .chart-container-pro {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow-1);
+            color: var(--text-primary);
+        }
+        
+        .chart-header-pro {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .chart-title-pro {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+        
+        .chart-filters-pro {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chart-filter-pro {
+            padding: 10px 20px;
+            border: none;
+            background: #f1f5f9;
+            border-radius: 25px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .chart-filter-pro.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(26, 107, 74, 0.3);
+        }
+        
+        /* Settings Section Pro */
+        .settings-card-pro {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-1);
+            color: var(--text-primary);
+        }
+        
+        .settings-title-pro {
+            font-size: 14px;
+            font-weight: 800;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+        
+        .setting-item-pro {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .setting-item-pro:hover {
+            background: #f1f5f9;
+            transform: translateX(-5px);
+        }
+        
+        .setting-info-pro {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .setting-icon-pro {
+            width: 50px;
+            height: 50px;
+            background: var(--card-bg);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: var(--primary);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        
+        .setting-text-pro h4 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+        
+        .setting-text-pro p {
+            font-size: 13px;
+            color: #94a3b8;
+        }
+        
+        .danger-zone-pro {
+            background: linear-gradient(135deg, #fef2f2, #fee2e2);
+            border: 2px solid #fecaca;
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+        
+        .danger-zone-pro h3 {
+            color: #dc2626;
+            font-size: 16px;
+            font-weight: 800;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* أنماط جديدة لتحليل التقارير */
+        .report-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+        
+        .report-tab {
+            padding: 12px 24px;
+            border: none;
+            background: #f1f5f9;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+            color: #64748b;
+        }
+        
+        .report-tab.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            box-shadow: 0 4px 15px rgba(26, 107, 74, 0.3);
+        }
+        
+        .report-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .summary-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--shadow-1);
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .summary-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+        }
+        
+        .summary-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-size: 24px;
+        }
+        
+        .summary-value {
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+        
+        .summary-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+        
+        .trend-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 8px;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+        
+        .trend-up-report {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+        
+        .trend-down-report {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+        
+        /* أنماط الثيمات */
+        .theme-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .theme-option {
+            padding: 20px;
+            border-radius: 20px;
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .theme-option:hover {
+            transform: scale(1.05);
+        }
+        
+        .theme-option.active {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(26, 107, 74, 0.1);
+        }
+        
+        .theme-preview {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        .theme-green { background: linear-gradient(135deg, #0d4a32, #1a6b4a); color: white; }
+        .theme-ocean { background: linear-gradient(135deg, #0c4a6e, #0369a1); color: white; }
+        .theme-dark { background: linear-gradient(135deg, #0f172a, #1e293b); color: white; }
+        .theme-desert { background: linear-gradient(135deg, #78350f, #b45309); color: white; }
+        .theme-purple { background: linear-gradient(135deg, #581c87, #7c3aed); color: white; }
+        
+        .theme-name {
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+        
+        /* Responsive */
+        @media (max-width: 480px) {
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+            .actions-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .record-stats-pro {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .theme-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="floating-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+        </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-pro" id="loadingPro">
+        <div class="spinner-pro"></div>
+        <div class="loading-text-pro">جاري التحميل...</div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast-pro" id="toastPro">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMsgPro">تم بنجاح</span>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="logo-icon">
+                    <i class="fas fa-cow"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>يومية المزارع</h1>
+                    <span>نظام الذكاء الاصطناعي Pro Max</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="header-btn" onclick="showNotifications()">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge" id="notifBadge" style="display: none;">0</span>
+                </button>
+                <button class="header-btn" onclick="openSettings()">
+                    <i class="fas fa-cog"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        
+        <!-- AI Dashboard -->
+        <div class="ai-dashboard">
+            <div class="ai-header">
+                <div class="ai-avatar">
+                    <i class="fas fa-robot"></i>
+                    <div class="ai-status"></div>
+                </div>
+                <div class="ai-info">
+                    <h2>المحلل الذكي</h2>
+                    <p><span class="live-dot"></span> يعمل الآن - تحليل مباشر</p>
+                </div>
+            </div>
+            <div class="ai-metrics">
+                <div class="ai-metric">
+                    <div class="ai-metric-header">
+                        <span class="ai-metric-label"><i class="fas fa-chart-line"></i> كفاءة المزرعة</span>
+                        <span class="ai-metric-trend trend-up"><i class="fas fa-arrow-up"></i> +12%</span>
+                    </div>
+                    <div class="ai-metric-value" id="aiEfficiency">87%</div>
+                    <div class="ai-metric-sub">ممتاز</div>
+                </div>
+                <div class="ai-metric">
+                    <div class="ai-metric-header">
+                        <span class="ai-metric-label"><i class="fas fa-weight"></i> الوزن المتوقع</span>
+                        <span class="ai-metric-trend trend-up"><i class="fas fa-arrow-up"></i> +8%</span>
+                    </div>
+                    <div class="ai-metric-value" id="aiWeight">342 كجم</div>
+                    <div class="ai-metric-sub">للحلاب القادم</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-container">
+            <div class="stat-card-pro">
+                <div class="stat-icon-wrap"><i class="fas fa-truck-loading"></i></div>
+                <div class="stat-value-pro" id="stTotalRec">0</div>
+                <div class="stat-label-pro">إجمالي المستلم</div>
+                <div class="stat-chart-mini" id="miniChartRec"></div>
+            </div>
+            <div class="stat-card-pro sat">
+                <div class="stat-icon-wrap"><i class="fas fa-utensils"></i></div>
+                <div class="stat-value-pro" id="stSat">0%</div>
+                <div class="stat-label-pro">متوسط الإشباع</div>
+                <div class="stat-chart-mini" id="miniChartSat"></div>
+            </div>
+            <div class="stat-card-pro conv">
+                <div class="stat-icon-wrap"><i class="fas fa-calculator"></i></div>
+                <div class="stat-value-pro" id="stConv">0</div>
+                <div class="stat-label-pro">معدل التحويل</div>
+                <div class="stat-chart-mini" id="miniChartConv"></div>
+            </div>
+            <div class="stat-card-pro period">
+                <div class="stat-icon-wrap"><i class="fas fa-clock"></i></div>
+                <div class="stat-value-pro" id="stPeriod">0</div>
+                <div class="stat-label-pro">فترة المكوث</div>
+                <div class="stat-chart-mini" id="miniChartPeriod"></div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="actions-grid">
+            <button class="action-btn-pro" onclick="openAddModal()">
+                <i class="fas fa-plus"></i>
+                <span>إضافة</span>
+            </button>
+            <button class="action-btn-pro" onclick="exportExcel()">
+                <i class="fas fa-file-excel"></i>
+                <span>Excel</span>
+            </button>
+            <button class="action-btn-pro" onclick="exportPDF()">
+                <i class="fas fa-file-pdf"></i>
+                <span>PDF</span>
+            </button>
+            <button class="action-btn-pro" onclick="showReportAnalysis()">
+                <i class="fas fa-chart-pie"></i>
+                <span>تحليل التقارير</span>
+            </button>
+            <button class="action-btn-pro" onclick="backupData()">
+                <i class="fas fa-cloud-download-alt"></i>
+                <span>حفظ</span>
+            </button>
+            <button class="action-btn-pro" onclick="restoreData()">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <span>استرجاع</span>
+            </button>
+            <button class="action-btn-pro" onclick="shareData()">
+                <i class="fas fa-share-alt"></i>
+                <span>مشاركة</span>
+            </button>
+            <button class="action-btn-pro" onclick="openSettings()">
+                <i class="fas fa-cog"></i>
+                <span>إعدادات</span>
+            </button>
+        </div>
+
+        <!-- Smart Insights -->
+        <div class="insights-section">
+            <div class="section-title-pro"><i class="fas fa-lightbulb"></i> رؤى ذكية</div>
+            <div class="insights-scroll" id="insightsScroll">
+                <!-- Generated by JS -->
+            </div>
+        </div>
+
+        <!-- Records Section -->
+        <div class="records-section-pro">
+            <div class="records-header-pro">
+                <div class="records-title-pro"><i class="fas fa-list-alt"></i> السجلات</div>
+                <div class="records-filters">
+                    <button class="filter-chip active" onclick="filterRecords('all')">الكل</button>
+                    <button class="filter-chip" onclick="filterRecords('recent')">حديث</button>
+                    <button class="filter-chip" onclick="filterRecords('best')">الأفضل</button>
+                </div>
+            </div>
+            
+            <div class="search-box-pro">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="البحث في السجلات..." onkeyup="searchRecords()">
+            </div>
+            
+            <div class="record-list-pro" id="recordsListPro">
+                <!-- Generated by JS -->
+            </div>
+        </div>
+    </main>
+
+    <!-- FAB -->
+    <button class="fab-pro" onclick="openAddModal()">
+        <i class="fas fa-plus"></i>
+    </button>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav-pro">
+        <button class="nav-item-pro active" onclick="showPage('home')" id="navHome">
+            <i class="fas fa-home"></i>
+            <span>الرئيسية</span>
+        </button>
+        <button class="nav-item-pro" onclick="showPage('reports')" id="navReports">
+            <i class="fas fa-file-alt"></i>
+            <span>تقارير</span>
+        </button>
+        <button class="nav-item-pro" onclick="showPage('analysis')" id="navAnalysis">
+            <i class="fas fa-chart-pie"></i>
+            <span>تحليل</span>
+        </button>
+        <button class="nav-item-pro" onclick="showPage('settings')" id="navSettings">
+            <i class="fas fa-cog"></i>
+            <span>إعدادات</span>
+        </button>
+    </nav>
+
+    <!-- Add Modal -->
+    <div class="modal-pro" id="addModalPro">
+        <div class="modal-content-pro">
+            <div class="modal-header-pro">
+                <h3 class="modal-title-pro"><i class="fas fa-plus-circle"></i> إضافة سجل جديد</h3>
+                <button class="close-btn-pro" onclick="closeAddModal()"><i class="fas fa-times"></i></button>
+            </div>
+
+            <form id="addFormPro" onsubmit="handleSubmit(event)">
+                <!-- Basic Info -->
+                <div class="form-section-pro">
+                    <div class="form-section-title-pro"><i class="fas fa-info-circle"></i> البيانات الأساسية</div>
+                    <div class="input-grid-pro">
+                        <div class="form-group-pro">
+                            <label>عدد المستلم</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-hashtag input-icon-pro"></i>
+                                <input type="number" class="form-control-pro" id="fRec" required min="1" placeholder="50">
+                            </div>
+                        </div>
+                        <div class="form-group-pro">
+                            <label>تاريخ الاستلام</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-calendar input-icon-pro"></i>
+                                <input type="date" class="form-control-pro" id="fDate" required onchange="calculateMetrics()">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group-pro">
+                        <label>وزن الاستلام (كجم)</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-weight-hanging input-icon-pro"></i>
+                            <input type="number" class="form-control-pro" id="fWeightIn" step="0.1" required placeholder="200.5" oninput="calculateMetrics()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sales Info -->
+                <div class="form-section-pro">
+                    <div class="form-section-title-pro"><i class="fas fa-shopping-cart"></i> بيانات البيع</div>
+                    <div class="input-grid-pro">
+                        <div class="form-group-pro">
+                            <label>عدد المبيع</label>
+                            <input type="number" class="form-control-pro" id="fSold" min="0" value="0">
+                        </div>
+                        <div class="form-group-pro">
+                            <label>تاريخ البيع</label>
+                            <input type="date" class="form-control-pro" id="fSoldDate" onchange="calculateMetrics()">
+                        </div>
+                    </div>
+                    <div class="form-group-pro">
+                        <label>وزن البيع (كجم)</label>
+                        <input type="number" class="form-control-pro" id="fWeightOut" step="0.1" value="0" oninput="calculateMetrics()">
+                    </div>
+                </div>
+
+                <!-- Auto Calculation -->
+                <div class="calc-box-pro">
+                    <div class="calc-header-pro">
+                        <i class="fas fa-magic"></i>
+                        <h4>الحسابات التلقائية</h4>
+                    </div>
+                    <div class="calc-grid-pro">
+                        <div class="calc-item-pro">
+                            <label>فترة المكوث</label>
+                            <value id="resPeriod">0</value>
+                            <unit>يوم</unit>
+                        </div>
+                        <div class="calc-item-pro">
+                            <label>معدل التحويل</label>
+                            <value id="resConversion">0.00</value>
+                            <unit>كجم/يوم</unit>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Health -->
+                <div class="form-section-pro">
+                    <div class="form-section-title-pro"><i class="fas fa-heartbeat"></i> الحالة الصحية</div>
+                    <div class="input-grid-pro">
+                        <div class="form-group-pro">
+                            <label>العزل</label>
+                            <input type="number" class="form-control-pro" id="fIso" min="0" value="0">
+                        </div>
+                        <div class="form-group-pro">
+                            <label>النفوق</label>
+                            <input type="number" class="form-control-pro" id="fDeath" min="0" value="0">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Saturation -->
+                <div class="sat-box-pro">
+                    <div class="sat-header-pro">
+                        <i class="fas fa-utensils"></i>
+                        <h4>نسبة الإشباع</h4>
+                    </div>
+                    <div class="sat-inputs-pro">
+                        <div class="sat-input-group">
+                            <label><i class="fas fa-sun" style="color: #f59e0b;"></i> صباحاً %</label>
+                            <input type="number" class="form-control-pro" id="fMorning" min="0" max="100" value="85" oninput="updateSatPreview()">
+                        </div>
+                        <div class="sat-input-group">
+                            <label><i class="fas fa-moon" style="color: #7c3aed;"></i> مساءً %</label>
+                            <input type="number" class="form-control-pro" id="fEvening" min="0" max="100" value="90" oninput="updateSatPreview()">
+                        </div>
+                    </div>
+                    <div class="sat-preview-pro">
+                        <div class="sat-total-label">إجمالي الإشباع اليومي</div>
+                        <div class="sat-total-value" id="satTotal">175%</div>
+                        <div class="progress-pro">
+                            <div class="progress-fill-pro-sat" id="satBar" style="width: 87.5%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional -->
+                <div class="form-section-pro">
+                    <div class="form-section-title-pro"><i class="fas fa-map-marker-alt"></i> معلومات إضافية</div>
+                    <div class="form-group-pro">
+                        <label>المزرعة</label>
+                        <select class="form-control-pro" id="fFarm">
+                            <option value="البحيرة">مزرعة البحيرة</option>
+                            <option value="الغربية">مزرعة الغربية</option>
+                            <option value="الواحات">مزرعة الواحات</option>
+                            <option value="الشرقية">مزرعة الشرقية</option>
+                        </select>
+                    </div>
+                    <div class="form-group-pro">
+                        <label>ملاحظات</label>
+                        <textarea class="form-control-pro" id="fNotes" rows="3" placeholder="أي ملاحظات إضافية..."></textarea>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary-pro">
+                    <i class="fas fa-save"></i> حفظ السجل
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-pro" id="settingsModalPro">
+        <div class="modal-content-pro">
+            <div class="modal-header-pro">
+                <h3 class="modal-title-pro"><i class="fas fa-cog"></i> الإعدادات</h3>
+                <button class="close-btn-pro" onclick="closeSettings()"><i class="fas fa-times"></i></button>
+            </div>
+
+            <!-- Theme Selector -->
+            <div class="settings-card-pro">
+                <div class="settings-title-pro">تخصيص المظهر</div>
+                <div class="theme-grid">
+                    <div class="theme-option active" onclick="setTheme('default')" data-theme="default">
+                        <div class="theme-preview theme-green"><i class="fas fa-leaf"></i></div>
+                        <div class="theme-name">أخضر طبيعي</div>
+                    </div>
+                    <div class="theme-option" onclick="setTheme('ocean')" data-theme="ocean">
+                        <div class="theme-preview theme-ocean"><i class="fas fa-water"></i></div>
+                        <div class="theme-name">أزرق محيطي</div>
+                    </div>
+                    <div class="theme-option" onclick="setTheme('dark')" data-theme="dark">
+                        <div class="theme-preview theme-dark"><i class="fas fa-moon"></i></div>
+                        <div class="theme-name">وضع ليلي</div>
+                    </div>
+                    <div class="theme-option" onclick="setTheme('desert')" data-theme="desert">
+                        <div class="theme-preview theme-desert"><i class="fas fa-sun"></i></div>
+                        <div class="theme-name">ذهبي صحراوي</div>
+                    </div>
+                    <div class="theme-option" onclick="setTheme('purple')" data-theme="purple">
+                        <div class="theme-preview theme-purple"><i class="fas fa-crown"></i></div>
+                        <div class="theme-name">أرجواني ملكي</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-card-pro">
+                <div class="settings-title-pro">إدارة البيانات</div>
+                <div class="setting-item-pro" onclick="exportExcel()">
+                    <div class="setting-info-pro">
+                        <div class="setting-icon-pro" style="color: #16a34a;"><i class="fas fa-file-excel"></i></div>
+                        <div class="setting-text-pro">
+                            <h4>تصدير Excel</h4>
+                            <p>تصدير جميع السجلات بتنسيق Excel</p>
+                        </div>
+                    </div>
+                    <i class="fas fa-chevron-left" style="color: #cbd5e1;"></i>
+                </div>
+                <div class="setting-item-pro" onclick="exportPDF()">
+                    <div class="setting-info-pro">
+                        <div class="setting-icon-pro" style="color: #dc2626;"><i class="fas fa-file-pdf"></i></div>
+                        <div class="setting-text-pro">
+                            <h4>تصدير PDF</h4>
+                            <p>إنشاء تقرير PDF احترافي</p>
+                        </div>
+                    </div>
+                    <i class="fas fa-chevron-left" style="color: #cbd5e1;"></i>
+                </div>
+                <div class="setting-item-pro" onclick="backupData()">
+                    <div class="setting-info-pro">
+                        <div class="setting-icon-pro" style="color: #2563eb;"><i class="fas fa-cloud-download-alt"></i></div>
+                        <div class="setting-text-pro">
+                            <h4>نسخ احتياطي</h4>
+                            <p>حفظ نسخة من البيانات على الجهاز</p>
+                        </div>
+                    </div>
+                    <i class="fas fa-chevron-left" style="color: #cbd5e1;"></i>
+                </div>
+                <div class="setting-item-pro" onclick="restoreData()">
+                    <div class="setting-info-pro">
+                        <div class="setting-icon-pro" style="color: #7c3aed;"><i class="fas fa-cloud-upload-alt"></i></div>
+                        <div class="setting-text-pro">
+                            <h4>استرجاع نسخة</h4>
+                            <p>استعادة البيانات من ملف محفوظ</p>
+                        </div>
+                    </div>
+                    <i class="fas fa-chevron-left" style="color: #cbd5e1;"></i>
+                </div>
+            </div>
+
+            <div class="danger-zone-pro">
+                <h3><i class="fas fa-exclamation-triangle"></i> منطقة الخطر</h3>
+                <button class="btn-primary-pro" onclick="clearAllData()" style="background: linear-gradient(135deg, #dc2626, #ef4444); margin-top: 0;">
+                    <i class="fas fa-trash-alt"></i> مسح جميع البيانات نهائياً
+                </button>
+            </div>
+
+            <div style="text-align: center; padding: 40px 20px; color: #94a3b8;">
+                <p style="font-size: 24px; font-weight: 900; color: var(--primary); margin-bottom: 10px;">يومية المزارع</p>
+                <p style="font-size: 16px; font-weight: 700;">الإصدار 3.0 AI Pro Max</p>
+                <p style="margin-top: 15px; font-size: 14px;">
+                    <i class="fas fa-heart" style="color: #ef4444; animation: heartbeat 1s infinite;"></i> 
+                    صنع بإتقان للمزارعين
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Analysis Modal - جديد -->
+    <div class="modal-pro" id="reportAnalysisModal">
+        <div class="modal-content-pro">
+            <div class="modal-header-pro">
+                <h3 class="modal-title-pro"><i class="fas fa-chart-line"></i> تحليل التقارير المتقدم</h3>
+                <button class="close-btn-pro" onclick="closeReportAnalysis()"><i class="fas fa-times"></i></button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="report-tabs">
+                <button class="report-tab active" onclick="switchReportPeriod('daily')">يومي</button>
+                <button class="report-tab" onclick="switchReportPeriod('weekly')">أسبوعي</button>
+                <button class="report-tab" onclick="switchReportPeriod('monthly')">شهري</button>
+                <button class="report-tab" onclick="switchReportPeriod('yearly')">سنوي</button>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="report-summary" id="reportSummary">
+                <!-- Generated by JS -->
+            </div>
+
+            <!-- Charts -->
+            <div class="chart-container-pro">
+                <div class="chart-header-pro">
+                    <div class="chart-title-pro">تطور الأداء</div>
+                </div>
+                <canvas id="reportChart" style="max-height: 300px;"></canvas>
+            </div>
+
+            <div class="chart-container-pro">
+                <div class="chart-header-pro">
+                    <div class="chart-title-pro">مقارنة المزارع</div>
+                </div>
+                <canvas id="farmsChart" style="max-height: 250px;"></canvas>
+            </div>
+
+            <!-- Detailed Stats -->
+            <div class="settings-card-pro">
+                <div class="settings-title-pro">إحصائيات تفصيلية</div>
+                <div id="detailedStats">
+                    <!-- Generated by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+// ==========================================
+// شرح شامل لكيفية عمل الكود:
+//
+// 1. المتغيرات العامة (Global Variables):
+//    - records: مصفوفة تخزن جميع سجلات المزرعة
+//    - chartInstance: يحتفظ بمرجع للرسم البياني الحالي
+//    - currentFilter: يحدد نوع الفلترة المطبقة حالياً
+//    - chartPeriod: يحدد فترة الرسم البياني (أسبوع/شهر)
+//    - reportPeriod: يحدد فترة التقرير (يومي/أسبوعي/شهري/سنوي)
+//
+// 2. الأحداث الرئيسية:
+//    - DOMContentLoaded: يتم تنفيذه عند تحميل الصفحة
+//    - localStorage: للحفاظ على البيانات بين الجلسات
+//    - Chart.js: لإنشاء الرسوم البيانية التفاعلية
+//
+// 3. الدوال الرئيسية:
+//    - CRUD Operations: Create, Read, Update, Delete للسجلات
+//    - calculateMetrics: حسابات تلقائية للمقاييس
+//    - exportExcel/PDF: تصدير البيانات
+//    - Theme System: نظام الثيمات الديناميكي
+// ==========================================
+
+// Global Variables
+let records = [];
+let chartInstance = null;
+let reportChartInstance = null;
+let farmsChartInstance = null;
+let currentFilter = 'all';
+let chartPeriod = 'week';
+let reportPeriod = 'daily';
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    showLoading();
+    
+    setTimeout(() => {
+        try {
+            // تحميل السجلات من localStorage
+            const saved = localStorage.getItem('farmRecords_v3');
+            if (saved) {
+                records = JSON.parse(saved);
+            }
+            
+            // تحميل الثيم المحفوظ
+            const savedTheme = localStorage.getItem('farmTheme') || 'default';
+            setTheme(savedTheme, false);
+            
+            // تعيين التاريخ الافتراضي
+            document.getElementById('fDate').valueAsDate = new Date();
+            
+            // تحديث جميع العناصر
+            updateAll();
+            generateInsights();
+            hideLoading();
+            
+            showToast('مرحباً بك في يومية المزارع AI Pro Max!', 'success');
+        } catch (e) {
+            console.error(e);
+            showToast('خطأ في تحميل البيانات', 'error');
+            hideLoading();
+        }
+    }, 1000);
+});
+
+// ==========================================
+// نظام الثيمات (Theme System)
+// ==========================================
+
+function setTheme(themeName, save = true) {
+    // إزالة الثيم الحالي
+    document.body.removeAttribute('data-theme');
+    
+    // تطبيق الثيم الجديد إذا لم يكن الافتراضي
+    if (themeName !== 'default') {
+        document.body.setAttribute('data-theme', themeName);
+    }
+    
+    // تحديث حالة الأزرار
+    document.querySelectorAll('.theme-option').forEach(el => {
+        el.classList.remove('active');
+        if (el.dataset.theme === themeName) {
+            el.classList.add('active');
+        }
+    });
+    
+    // حفظ التفضيل
+    if (save) {
+        localStorage.setItem('farmTheme', themeName);
+        showToast('تم تغيير المظهر بنجاح!', 'success');
+    }
+}
+
+// Loading
+function showLoading() {
+    document.getElementById('loadingPro').classList.add('active');
+}
+
+function hideLoading() {
+    document.getElementById('loadingPro').classList.remove('active');
+}
+
+// Toast
+function showToast(message, type = 'success') {
+    const toast = document.getElementById('toastPro');
+    const icon = toast.querySelector('i');
+    
+    const icons = {
+        success: 'fa-check-circle',
+        error: 'fa-times-circle',
+        warning: 'fa-exclamation-triangle'
+    };
+    
+    toast.className = 'toast-pro ' + type;
+    icon.className = 'fas ' + (icons[type] || 'fa-check-circle');
+    document.getElementById('toastMsgPro').textContent = message;
+    
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// ==========================================
+// نافذة تحليل التقارير الجديدة
+// ==========================================
+
+function showReportAnalysis() {
+    document.getElementById('reportAnalysisModal').classList.add('active');
+    document.body.style.overflow = 'hidden';
+    updateReportAnalysis();
+}
+
+function closeReportAnalysis() {
+    document.getElementById('reportAnalysisModal').classList.remove('active');
+    document.body.style.overflow = '';
+}
+
+function switchReportPeriod(period) {
+    reportPeriod = period;
+    
+    // تحديث الأزرار النشطة
+    document.querySelectorAll('.report-tab').forEach(tab => {
+        tab.classList.remove('active');
+        if (tab.textContent.includes(getPeriodLabel(period))) {
+            tab.classList.add('active');
+        }
+    });
+    
+    updateReportAnalysis();
+}
+
+function getPeriodLabel(period) {
+    const labels = {
+        'daily': 'يومي',
+        'weekly': 'أسبوعي',
+        'monthly': 'شهري',
+        'yearly': 'سنوي'
+    };
+    return labels[period] || period;
+}
+
+function updateReportAnalysis() {
+    const summary = document.getElementById('reportSummary');
+    const detailedStats = document.getElementById('detailedStats');
+    
+    // فلترة السجلات حسب الفترة
+    const filteredRecords = filterRecordsByPeriod(records, reportPeriod);
+    
+    if (filteredRecords.length === 0) {
+        summary.innerHTML = '<div class="empty-pro"><h3>لا توجد بيانات لهذه الفترة</h3></div>';
+        return;
+    }
+    
+    // حساب الإحصائيات
+    const stats = calculateReportStats(filteredRecords);
+    const prevStats = calculateReportStats(getPreviousPeriodRecords(reportPeriod));
+    
+    // عرض البطاقات التلخيصية
+    summary.innerHTML = `
+        <div class="summary-card">
+            <div class="summary-icon" style="background: linear-gradient(135deg, #dbeafe, #eff6ff); color: #2563eb;">
+                <i class="fas fa-truck-loading"></i>
+            </div>
+            <div class="summary-value">${stats.totalRec}</div>
+            <div class="summary-label">إجمالي المستلم</div>
+            ${getTrendIndicator(stats.totalRec, prevStats.totalRec)}
+        </div>
+        <div class="summary-card">
+            <div class="summary-icon" style="background: linear-gradient(135deg, #dcfce7, #f0fdf4); color: #16a34a;">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="summary-value">${stats.totalSold}</div>
+            <div class="summary-label">إجمالي المبيع</div>
+            ${getTrendIndicator(stats.totalSold, prevStats.totalSold)}
+        </div>
+        <div class="summary-card">
+            <div class="summary-icon" style="background: linear-gradient(135deg, #fef3c7, #fffbeb); color: #d97706;">
+                <i class="fas fa-percentage"></i>
+            </div>
+            <div class="summary-value">${stats.avgSat}%</div>
+            <div class="summary-label">متوسط الإشباع</div>
+            ${getTrendIndicator(stats.avgSat, prevStats.avgSat, true)}
+        </div>
+        <div class="summary-card">
+            <div class="summary-icon" style="background: linear-gradient(135deg, #f3e8ff, #faf5ff); color: #9333ea;">
+                <i class="fas fa-calculator"></i>
+            </div>
+            <div class="summary-value">${stats.avgConv}</div>
+            <div class="summary-label">معدل التحويل</div>
+            ${getTrendIndicator(parseFloat(stats.avgConv), parseFloat(prevStats.avgConv), true)}
+        </div>
+        <div class="summary-card">
+            <div class="summary-icon" style="background: linear-gradient(135deg, #fee2e2, #fef2f2); color: #dc2626;">
+                <i class="fas fa-skull-crossbones"></i>
+            </div>
+            <div class="summary-value">${stats.deathRate}%</div>
+            <div class="summary-label">معدل النفوق</div>
+            ${getTrendIndicator(parseFloat(stats.deathRate), parseFloat(prevStats.deathRate), false, true)}
+        </div>
+        <div class="summary-card">
+            <div class="summary-icon" style="background: linear-gradient(135deg, #ccfbf1, #f0fdfa); color: #0d9488;">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="summary-value">${stats.avgPeriod}</div>
+            <div class="summary-label">متوسط المكوث</div>
+            ${getTrendIndicator(stats.avgPeriod, prevStats.avgPeriod, false, true)}
+        </div>
+    `;
+    
+    // عرض الإحصائيات التفصيلية
+    detailedStats.innerHTML = `
+        <div class="setting-item-pro" style="cursor: default;">
+            <div class="setting-info-pro">
+                <div class="setting-icon-pro" style="color: #3b82f6;"><i class="fas fa-weight"></i></div>
+                <div class="setting-text-pro">
+                    <h4>متوسط وزن الاستلام</h4>
+                    <p>${stats.avgWeightIn} كجم</p>
+                </div>
+            </div>
+            <span style="font-weight: 800; color: var(--primary);">${stats.avgWeightIn} كجم</span>
+        </div>
+        <div class="setting-item-pro" style="cursor: default;">
+            <div class="setting-info-pro">
+                <div class="setting-icon-pro" style="color: #10b981;"><i class="fas fa-weight-hanging"></i></div>
+                <div class="setting-text-pro">
+                    <h4>متوسط وزن البيع</h4>
+                    <p>${stats.avgWeightOut} كجم</p>
+                </div>
+            </div>
+            <span style="font-weight: 800; color: var(--primary);">${stats.avgWeightOut} كجم</span>
+        </div>
+        <div class="setting-item-pro" style="cursor: default;">
+            <div class="setting-info-pro">
+                <div class="setting-icon-pro" style="color: #f59e0b;"><i class="fas fa-chart-line"></i></div>
+                <div class="setting-text-pro">
+                    <h4>إجمالي الربح المتوقع</h4>
+                    <p>بناءً على معدلات التحويل</p>
+                </div>
+            </div>
+            <span style="font-weight: 800; color: var(--accent);">${stats.totalProfit} كجم</span>
+        </div>
+    `;
+    
+    // تحديث الرسوم البيانية
+    renderReportCharts(filteredRecords);
+}
+
+function getTrendIndicator(current, previous, higherIsBetter = true, inverse = false) {
+    if (previous === 0) return '';
+    
+    const diff = ((current - previous) / previous) * 100;
+    const isPositive = diff > 0;
+    const isGood = inverse ? !isPositive : (higherIsBetter ? isPositive : !isPositive);
+    
+    const icon = isPositive ? 'fa-arrow-up' : 'fa-arrow-down';
+    const colorClass = isGood ? 'trend-up-report' : 'trend-down-report';
+    
+    return `<span class="trend-indicator ${colorClass}"><i class="fas ${icon}"></i> ${Math.abs(diff).toFixed(1)}%</span>`;
+}
+
+function filterRecordsByPeriod(recs, period) {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    
+    return recs.filter(r => {
+        const recordDate = new Date(r.date);
+        
+        switch(period) {
+            case 'daily':
+                return recordDate.toDateString() === today.toDateString();
+            case 'weekly':
+                const weekAgo = new Date(today);
+                weekAgo.setDate(weekAgo.getDate() - 7);
+                return recordDate >= weekAgo;
+            case 'monthly':
+                const monthAgo = new Date(today);
+                monthAgo.setMonth(monthAgo.getMonth() - 1);
+                return recordDate >= monthAgo;
+            case 'yearly':
+                const yearAgo = new Date(today);
+                yearAgo.setFullYear(yearAgo.getFullYear() - 1);
+                return recordDate >= yearAgo;
+            default:
+                return true;
+        }
+    });
+}
+
+function getPreviousPeriodRecords(period) {
+    const now = new Date();
+    
+    switch(period) {
+        case 'daily':
+            const yesterday = new Date(now);
+            yesterday.setDate(yesterday.getDate() - 1);
+            return records.filter(r => {
+                const d = new Date(r.date);
+                return d.toDateString() === yesterday.toDateString();
+            });
+        case 'weekly':
+            const twoWeeksAgo = new Date(now);
+            twoWeeksAgo.setDate(twoWeeksAgo.getDate() - 14);
+            const lastWeek = new Date(now);
+            lastWeek.setDate(lastWeek.getDate() - 7);
+            return records.filter(r => {
+                const d = new Date(r.date);
+                return d >= twoWeeksAgo && d < lastWeek;
+            });
+        case 'monthly':
+            const twoMonthsAgo = new Date(now);
+            twoMonthsAgo.setMonth(twoMonthsAgo.getMonth() - 2);
+            const lastMonth = new Date(now);
+            lastMonth.setMonth(lastMonth.getMonth() - 1);
+            return records.filter(r => {
+                const d = new Date(r.date);
+                return d >= twoMonthsAgo && d < lastMonth;
+            });
+        case 'yearly':
+            const twoYearsAgo = new Date(now);
+            twoYearsAgo.setFullYear(twoYearsAgo.getFullYear() - 2);
+            const lastYear = new Date(now);
+            lastYear.setFullYear(lastYear.getFullYear() - 1);
+            return records.filter(r => {
+                const d = new Date(r.date);
+                return d >= twoYearsAgo && d < lastYear;
+            });
+        default:
+            return [];
+    }
+}
+
+function calculateReportStats(recs) {
+    if (recs.length === 0) {
+        return {
+            totalRec: 0, totalSold: 0, avgSat: 0, avgConv: '0.00',
+            deathRate: '0.00', avgPeriod: 0, avgWeightIn: 0,
+            avgWeightOut: 0, totalProfit: 0
+        };
+    }
+    
+    const totalRec = recs.reduce((a, b) => a + b.rec, 0);
+    const totalSold = recs.reduce((a, b) => a + b.sold, 0);
+    const totalDeath = recs.reduce((a, b) => a + b.death, 0);
+    const avgSat = Math.round(recs.reduce((a, b) => a + b.totalSat, 0) / recs.length);
+    
+    const convRecs = recs.filter(r => parseFloat(r.conversion) > 0);
+    const avgConv = convRecs.length ? (convRecs.reduce((a, b) => a + parseFloat(b.conversion), 0) / convRecs.length).toFixed(2) : '0.00';
+    
+    const deathRate = totalRec > 0 ? ((totalDeath / totalRec) * 100).toFixed(2) : '0.00';
+    
+    const periodRecs = recs.filter(r => r.period > 0);
+    const avgPeriod = periodRecs.length ? Math.round(periodRecs.reduce((a, b) => a + b.period, 0) / periodRecs.length) : 0;
+    
+    const avgWeightIn = (recs.reduce((a, b) => a + b.weightIn, 0) / recs.length).toFixed(1);
+    const avgWeightOut = recs.filter(r => r.weightOut > 0).length ? 
+        (recs.filter(r => r.weightOut > 0).reduce((a, b) => a + b.weightOut, 0) / recs.filter(r => r.weightOut > 0).length).toFixed(1) : 0;
+    
+    const totalProfit = recs.reduce((a, b) => a + ((b.weightOut - b.weightIn) * b.sold), 0).toFixed(0);
+    
+    return { totalRec, totalSold, avgSat, avgConv, deathRate, avgPeriod, avgWeightIn, avgWeightOut, totalProfit };
+}
+
+function renderReportCharts(recs) {
+    // رسم الأداء عبر الوقت
+    const ctx1 = document.getElementById('reportChart').getContext('2d');
+    if (reportChartInstance) reportChartInstance.destroy();
+    
+    const sortedRecs = [...recs].sort((a, b) => new Date(a.date) - new Date(b.date));
+    
+    reportChartInstance = new Chart(ctx1, {
+        type: 'line',
+        data: {
+            labels: sortedRecs.map(r => formatDate(r.date)),
+            datasets: [{
+                label: 'معدل التحويل',
+                data: sortedRecs.map(r => parseFloat(r.conversion) || 0),
+                borderColor: '#9333ea',
+                backgroundColor: 'rgba(147, 51, 234, 0.1)',
+                tension: 0.4,
+                fill: true
+            }, {
+                label: 'الإشباع',
+                data: sortedRecs.map(r => r.totalSat),
+                borderColor: '#f59e0b',
+                backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                tension: 0.4,
+                fill: true,
+                yAxisID: 'y1'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { intersect: false, mode: 'index' },
+            scales: {
+                y: { beginAtZero: true, position: 'left' },
+                y1: { beginAtZero: true, max: 200, position: 'right', grid: { drawOnChartArea: false } }
+            }
+        }
+    });
+    
+    // رسم مقارنة المزارع
+    const ctx2 = document.getElementById('farmsChart').getContext('2d');
+    if (farmsChartInstance) farmsChartInstance.destroy();
+    
+    const farms = {};
+    recs.forEach(r => {
+        if (!farms[r.farm]) farms[r.farm] = { rec: 0, sold: 0, sat: 0, count: 0 };
+        farms[r.farm].rec += r.rec;
+        farms[r.farm].sold += r.sold;
+        farms[r.farm].sat += r.totalSat;
+        farms[r.farm].count++;
+    });
+    
+    const farmNames = Object.keys(farms);
+    const farmAvgSat = farmNames.map(f => Math.round(farms[f].sat / farms[f].count));
+    
+    farmsChartInstance = new Chart(ctx2, {
+        type: 'bar',
+        data: {
+            labels: farmNames,
+            datasets: [{
+                label: 'معدل الإشباع',
+                data: farmAvgSat,
+                backgroundColor: [
+                    'rgba(26, 107, 74, 0.8)',
+                    'rgba(58, 134, 255, 0.8)',
+                    'rgba(245, 158, 11, 0.8)',
+                    'rgba(147, 51, 234, 0.8)'
+                ],
+                borderRadius: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true, max: 200 }
+            }
+        }
+    });
+}
+
+// Modals
+function openAddModal() {
+    document.getElementById('addModalPro').classList.add('active');
+    document.body.style.overflow = 'hidden';
+    calculateMetrics();
+    updateSatPreview();
+}
+
+function closeAddModal() {
+    document.getElementById('addModalPro').classList.remove('active');
+    document.body.style.overflow = '';
+    document.getElementById('addFormPro').reset();
+    document.getElementById('fDate').valueAsDate = new Date();
+    calculateMetrics();
+    updateSatPreview();
+}
+
+function openSettings() {
+    document.getElementById('settingsModalPro').classList.add('active');
+    document.body.style.overflow = 'hidden';
+    updateNav('settings');
+}
+
+function closeSettings() {
+    document.getElementById('settingsModalPro').classList.remove('active');
+    document.body.style.overflow = '';
+}
+
+// Navigation
+function updateNav(page) {
+    document.querySelectorAll('.nav-item-pro').forEach(n => n.classList.remove('active'));
+    const navId = 'nav' + page.charAt(0).toUpperCase() + page.slice(1);
+    const nav = document.getElementById(navId);
+    if (nav) nav.classList.add('active');
+}
+
+function showPage(page) {
+    updateNav(page);
+    if (page === 'home') {
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    } else if (page === 'reports') {
+        exportPDF();
+    } else if (page === 'analysis') {
+        showReportAnalysis();
+    } else if (page === 'settings') {
+        openSettings();
+    }
+}
+
+// Calculations
+function calculateMetrics() {
+    const dateIn = document.getElementById('fDate').value;
+    const dateOut = document.getElementById('fSoldDate').value;
+    const wIn = parseFloat(document.getElementById('fWeightIn').value) || 0;
+    const wOut = parseFloat(document.getElementById('fWeightOut').value) || 0;
+    
+    let period = 0;
+    let conversion = 0;
+    
+    if (dateIn && dateOut) {
+        const d1 = new Date(dateIn);
+        const d2 = new Date(dateOut);
+        period = Math.max(0, Math.ceil((d2 - d1) / (1000 * 60 * 60 * 24)));
+    }
+    
+    if (period > 0 && wOut > wIn) {
+        conversion = ((wOut - wIn) / period).toFixed(2);
+    }
+    
+    document.getElementById('resPeriod').textContent = period;
+    document.getElementById('resConversion').textContent = conversion;
+}
+
+function updateSatPreview() {
+    const m = parseInt(document.getElementById('fMorning').value) || 0;
+    const e = parseInt(document.getElementById('fEvening').value) || 0;
+    const total = Math.min(m + e, 200);
+    
+    document.getElementById('satTotal').textContent = total + '%';
+    document.getElementById('satBar').style.width = (total / 2) + '%';
+}
+
+// Submit
+function handleSubmit(e) {
+    e.preventDefault();
+    showLoading();
+    
+    setTimeout(() => {
+        try {
+            const rec = {
+                id: Date.now(),
+                rec: parseInt(document.getElementById('fRec').value) || 0,
+                date: document.getElementById('fDate').value,
+                weightIn: parseFloat(document.getElementById('fWeightIn').value) || 0,
+                sold: parseInt(document.getElementById('fSold').value) || 0,
+                soldDate: document.getElementById('fSoldDate').value,
+                weightOut: parseFloat(document.getElementById('fWeightOut').value) || 0,
+                iso: parseInt(document.getElementById('fIso').value) || 0,
+                death: parseInt(document.getElementById('fDeath').value) || 0,
+                morning: parseInt(document.getElementById('fMorning').value) || 0,
+                evening: parseInt(document.getElementById('fEvening').value) || 0,
+                farm: document.getElementById('fFarm').value,
+                notes: document.getElementById('fNotes').value,
+                createdAt: new Date().toISOString()
+            };
+            
+            rec.remaining = rec.rec - rec.sold - rec.death;
+            rec.totalSat = rec.morning + rec.evening;
+            
+            if (rec.date && rec.soldDate) {
+                const d1 = new Date(rec.date);
+                const d2 = new Date(rec.soldDate);
+                rec.period = Math.max(0, Math.ceil((d2 - d1) / (1000 * 60 * 60 * 24)));
+            } else {
+                rec.period = 0;
+            }
+            
+            if (rec.period > 0 && rec.weightOut > 0) {
+                rec.conversion = ((rec.weightOut - rec.weightIn) / rec.period).toFixed(2);
+            } else {
+                rec.conversion = 0;
+            }
+            
+            rec.grade = calculateGrade(rec);
+            
+            records.push(rec);
+            localStorage.setItem('farmRecords_v3', JSON.stringify(records));
+            
+            updateAll();
+            generateInsights();
+            closeAddModal();
+            hideLoading();
+            showToast('تم حفظ السجل بنجاح!', 'success');
+            
+        } catch (err) {
+            hideLoading();
+            showToast('حدث خطأ أثناء الحفظ', 'error');
+        }
+    }, 800);
+}
+
+function calculateGrade(rec) {
+    const conv = parseFloat(rec.conversion);
+    const sat = rec.totalSat;
+    const deathRate = rec.rec > 0 ? (rec.death / rec.rec) : 0;
+    
+    if (conv > 1.0 && sat > 170 && deathRate < 0.02) return 'excellent';
+    if (conv > 0.8 && sat > 150 && deathRate < 0.05) return 'good';
+    if (conv > 0.6 && sat > 130) return 'warning';
+    return 'danger';
+}
+
+// Update All
+function updateAll() {
+    renderRecords();
+    updateStats();
+    updateAI();
+    generateMiniCharts();
+}
+
+// Render Records
+function renderRecords() {
+    const list = document.getElementById('recordsListPro');
+    
+    let filtered = records;
+    if (currentFilter === 'recent') {
+        filtered = records.slice(-5);
+    } else if (currentFilter === 'best') {
+        filtered = [...records].sort((a, b) => parseFloat(b.conversion) - parseFloat(a.conversion)).slice(0, 5);
+    }
+    
+    if (filtered.length === 0) {
+        list.innerHTML = `
+            <div class="empty-pro">
+                <div class="empty-icon-pro"><i class="fas fa-clipboard-list"></i></div>
+                <h3>لا توجد سجلات</h3>
+                <p>اضغط على زر + لإضافة أول سجل</p>
+            </div>
+        `;
+        return;
+    }
+    
+    list.innerHTML = filtered.slice().reverse().map(r => {
+        const satPercent = Math.min((r.totalSat / 200) * 100, 100);
+        
+        return `
+        <div class="record-card-pro ${r.grade}">
+            <div class="record-header-pro">
+                <div class="record-farm-name">${r.farm}</div>
+                <div class="record-date-pro">${formatDate(r.date)}</div>
+            </div>
+            
+            <div class="record-badges-pro">
+                ${r.totalSat > 0 ? `<span class="badge-pro badge-sat-pro"><i class="fas fa-utensils"></i> ${r.totalSat}%</span>` : ''}
+                ${r.conversion > 0 ? `<span class="badge-pro badge-conv-pro"><i class="fas fa-calculator"></i> ${r.conversion}</span>` : ''}
+                ${r.period > 0 ? `<span class="badge-pro badge-period-pro"><i class="fas fa-clock"></i> ${r.period} يوم</span>` : ''}
+                ${r.death === 0 ? `<span class="badge-pro badge-health-pro"><i class="fas fa-heart"></i> صحة ممتازة</span>` : ''}
+            </div>
+            
+            <div class="record-stats-pro">
+                <div class="r-stat-pro">
+                    <label>المستلم</label>
+                    <value>${r.rec}</value>
+                </div>
+                <div class="r-stat-pro">
+                    <label>المبيع</label>
+                    <value>${r.sold}</value>
+                </div>
+                <div class="r-stat-pro">
+                    <label>المتبقي</label>
+                    <value style="color: var(--primary);">${r.remaining}</value>
+                </div>
+                <div class="r-stat-pro">
+                    <label>النفوق</label>
+                    <value style="color: ${r.death > 0 ? '#ef4444' : '#10b981'};">${r.death}</value>
+                </div>
+            </div>
+            
+            <div class="record-details-pro">
+                <div class="detail-item-pro">
+                    <span><i class="fas fa-sun" style="color: #f59e0b;"></i> صباحاً:</span>
+                    <strong>${r.morning}%</strong>
+                </div>
+                <div class="detail-item-pro">
+                    <span><i class="fas fa-moon" style="color: #7c3aed;"></i> مساءً:</span>
+                    <strong>${r.evening}%</strong>
+                </div>
+                <div class="detail-item-pro">
+                    <span><i class="fas fa-clock" style="color: #9b5de5;"></i> المكوث:</span>
+                    <strong>${r.period} يوم</strong>
+                </div>
+                <div class="detail-item-pro">
+                    <span><i class="fas fa-calculator" style="color: #3a86ff;"></i> التحويل:</span>
+                    <strong>${r.conversion}</strong>
+                </div>
+            </div>
+            
+            <div class="progress-section">
+                <div class="progress-header">
+                    <span>مستوى الإشباع</span>
+                    <span>${r.totalSat}%</span>
+                </div>
+                <div class="progress-bar-pro">
+                    <div class="progress-fill-pro" style="width: ${satPercent}%"></div>
+                </div>
+            </div>
+            
+            ${r.notes ? `<div class="record-notes-pro">${r.notes}</div>` : ''}
+            
+            <div class="record-actions-pro">
+                <button class="btn-edit-pro" onclick="editRecord(${r.id})">
+                    <i class="fas fa-edit"></i> تعديل
+                </button>
+                <button class="btn-del-pro" onclick="deleteRecord(${r.id})">
+                    <i class="fas fa-trash"></i> حذف
+                </button>
+            </div>
+        </div>
+        `;
+    }).join('');
+}
+
+function formatDate(dateStr) {
+    if (!dateStr) return '-';
+    return new Date(dateStr).toLocaleDateString('ar-SA', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+// Update Stats
+function updateStats() {
+    const totalRec = records.reduce((a, b) => a + b.rec, 0);
+    const totalSold = records.reduce((a, b) => a + b.sold, 0);
+    
+    const avgSat = records.length ? Math.round(records.reduce((a, b) => a + b.totalSat, 0) / records.length) : 0;
+    
+    const convRecs = records.filter(r => parseFloat(r.conversion) > 0);
+    const avgConv = convRecs.length ? (convRecs.reduce((a, b) => a + parseFloat(b.conversion), 0) / convRecs.length).toFixed(2) : 0;
+    
+    const periodRecs = records.filter(r => r.period > 0);
+    const avgPeriod = periodRecs.length ? Math.round(periodRecs.reduce((a, b) => a + b.period, 0) / periodRecs.length) : 0;
+    
+    document.getElementById('stTotalRec').textContent = totalRec.toLocaleString();
+    document.getElementById('stSat').textContent = avgSat + '%';
+    document.getElementById('stConv').textContent = avgConv;
+    document.getElementById('stPeriod').textContent = avgPeriod;
+}
+
+// Update AI
+function updateAI() {
+    const totalRec = records.reduce((a, b) => a + b.rec, 0);
+    const totalSold = records.reduce((a, b) => a + b.sold, 0);
+    const totalDeath = records.reduce((a, b) => a + b.death, 0);
+    
+    const efficiency = totalRec > 0 ? Math.min(100, Math.round(((totalSold + totalRec - totalDeath) / (totalRec * 1.5)) * 100)) : 0;
+    document.getElementById('aiEfficiency').textContent = efficiency + '%';
+    
+    const avgGain = records.length ? Math.round(records.filter(r => r.weightOut > r.weightIn).reduce((a, b) => a + (b.weightOut - b.weightIn), 0) / records.length) : 0;
+    document.getElementById('aiWeight').textContent = (avgGain + 300) + ' كجم';
+}
+
+// Generate Mini Charts
+function generateMiniCharts() {
+    const createBars = (data, color) => {
+        const max = Math.max(...data, 1);
+        return data.map(v => {
+            const height = Math.max(15, (v / max) * 100);
+            return `<div class="mini-bar-pro" style="height: ${height}%; background: ${color};"></div>`;
+        }).join('');
+    };
+    
+    const recent = records.slice(-7);
+    document.getElementById('miniChartRec').innerHTML = createBars(recent.map(r => r.rec), 'linear-gradient(to top, #1a6b4a, #2d9d6e)');
+    document.getElementById('miniChartSat').innerHTML = createBars(recent.map(r => r.totalSat), 'linear-gradient(to top, #f59e0b, #fbbf24)');
+    document.getElementById('miniChartConv').innerHTML = createBars(recent.map(r => parseFloat(r.conversion) || 0), 'linear-gradient(to top, #3a86ff, #4361ee)');
+    document.getElementById('miniChartPeriod').innerHTML = createBars(recent.map(r => r.period), 'linear-gradient(to top, #9b5de5, #f15bb5)');
+}
+
+// Generate Insights
+function generateInsights() {
+    const container = document.getElementById('insightsScroll');
+    const insights = [];
+    
+    const deathRate = records.reduce((a, b) => a + b.death, 0) / (records.reduce((a, b) => a + b.rec, 0) || 1);
+    if (deathRate > 0.05) {
+        insights.push({
+            type: 'danger',
+            icon: 'fa-skull-crossbones',
+            title: 'تنبيه: معدل نفوق مرتفع',
+            text: `معدل النفوق ${(deathRate * 100).toFixed(1)}% - يتجاوز المعدل الطبيعي (5%)`,
+            time: 'الآن'
+        });
+    }
+    
+    const lowSat = records.filter(r => r.totalSat < 120);
+    if (lowSat.length > 0) {
+        insights.push({
+            type: 'warning',
+            icon: 'fa-utensils',
+            title: 'إشباع غير كافٍ',
+            text: `${lowSat.length} سجل يحتاج مراجعة نسب الإشباع`,
+            time: 'اليوم'
+        });
+    }
+    
+    const goodConv = records.filter(r => parseFloat(r.conversion) > 1.0);
+    if (goodConv.length > 0) {
+        insights.push({
+            type: 'success',
+            icon: 'fa-trophy',
+            title: 'أداء ممتاز! 🎉',
+            text: `${goodConv.length} سجل بمعدل تحويل ممتاز (>1.0 كجم/يوم)`,
+            time: 'مؤخراً'
+        });
+    }
+    
+    if (insights.length === 0) {
+        insights.push({
+            type: 'success',
+            icon: 'fa-check-circle',
+            title: 'كل شيء على ما يرام',
+            text: 'لا توجد تنبيهات حالياً، استمر في العمل الرائع!',
+            time: 'الآن'
+        });
+    }
+    
+    container.innerHTML = insights.map(i => `
+        <div class="insight-card ${i.type}">
+            <div class="insight-header">
+                <div class="insight-icon"><i class="fas ${i.icon}"></i></div>
+                <div>
+                    <div class="insight-title">${i.title}</div>
+                    <div class="insight-time"><i class="far fa-clock"></i> ${i.time}</div>
+                </div>
+            </div>
+            <div class="insight-text">${i.text}</div>
+        </div>
+    `).join('');
+    
+    const badge = document.getElementById('notifBadge');
+    badge.textContent = insights.filter(i => i.type !== 'success').length;
+    badge.style.display = insights.filter(i => i.type !== 'success').length > 0 ? 'inline' : 'none';
+}
+
+// Filter & Search
+function filterRecords(type) {
+    currentFilter = type;
+    document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    renderRecords();
+}
+
+function searchRecords() {
+    const query = document.getElementById('searchInput').value.toLowerCase();
+    const cards = document.querySelectorAll('.record-card-pro');
+    cards.forEach(card => {
+        card.style.display = card.textContent.toLowerCase().includes(query) ? 'block' : 'none';
+    });
+}
+
+// CRUD
+function deleteRecord(id) {
+    if (confirm('هل أنت متأكد من حذف هذا السجل؟')) {
+        records = records.filter(r => r.id !== id);
+        localStorage.setItem('farmRecords_v3', JSON.stringify(records));
+        updateAll();
+        generateInsights();
+        showToast('تم الحذف بنجاح');
+    }
+}
+
+function editRecord(id) {
+    const r = records.find(x => x.id === id);
+    if (!r) return;
+    
+    document.getElementById('fRec').value = r.rec;
+    document.getElementById('fDate').value = r.date;
+    document.getElementById('fWeightIn').value = r.weightIn;
+    document.getElementById('fSold').value = r.sold;
+    document.getElementById('fSoldDate').value = r.soldDate || '';
+    document.getElementById('fWeightOut').value = r.weightOut;
+    document.getElementById('fIso').value = r.iso;
+    document.getElementById('fDeath').value = r.death;
+    document.getElementById('fMorning').value = r.morning;
+    document.getElementById('fEvening').value = r.evening;
+    document.getElementById('fFarm').value = r.farm;
+    document.getElementById('fNotes').value = r.notes;
+    
+    deleteRecord(id);
+    openAddModal();
+}
+
+// Export
+function exportExcel() {
+    if (!records.length) return showToast('لا توجد بيانات', 'error');
+    
+    const data = records.map((r, i) => ({
+        'م': i + 1,
+        'التاريخ': r.date,
+        'المزرعة': r.farm,
+        'المستلم': r.rec,
+        'وزن الاستلام': r.weightIn,
+        'المبيع': r.sold,
+        'تاريخ البيع': r.soldDate || '-',
+        'وزن البيع': r.weightOut,
+        'فترة المكوث': r.period,
+        'معدل التحويل': r.conversion,
+        'العزل': r.iso,
+        'النفوق': r.death,
+        'المتبقي': r.remaining,
+        'إشباع صباحي': r.morning + '%',
+        'إشباع مسائي': r.evening + '%',
+        'إجمالي الإشباع': r.totalSat + '%',
+        'التقييم': r.grade,
+        'ملاحظات': r.notes
+    }));
+    
+    const ws = XLSX.utils.json_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'السجلات');
+    ws['!cols'] = [{wch: 5}, {wch: 15}, {wch: 20}, {wch: 10}, {wch: 12}, {wch: 10}, {wch: 15}, {wch: 12}, {wch: 12}, {wch: 12}, {wch: 8}, {wch: 8}, {wch: 10}, {wch: 12}, {wch: 12}, {wch: 12}, {wch: 12}, {wch: 30}];
+    
+    XLSX.writeFile(wb, `يومية_المزارع_AI_${new Date().toLocaleDateString('ar-SA')}.xlsx`);
+    showToast('تم تصدير Excel بنجاح!');
+}
+
+async function exportPDF() {
+    if (!records.length) return showToast('لا توقة بيانات', 'error');
+    
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF('p', 'mm', 'a4');
+    
+    // Header
+    doc.setFillColor(26, 107, 74);
+    doc.rect(0, 0, 210, 35, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(22);
+    doc.text('يومية المزارع - التقرير الشامل', 105, 22, { align: 'center' });
+    
+    // Summary Box
+    doc.setFillColor(240, 247, 244);
+    doc.roundedRect(10, 45, 190, 30, 3, 3, 'F');
+    doc.setTextColor(26, 107, 74);
+    doc.setFontSize(14);
+    doc.text(`إجمالي المستلم: ${records.reduce((a, b) => a + b.rec, 0)} | المبيع: ${records.reduce((a, b) => a + b.sold, 0)} | المتبقي: ${records.reduce((a, b) => a + b.remaining, 0)}`, 105, 62, { align: 'center' });
+    
+    // Table
+    const tableData = records.map(r => [
+        r.farm,
+        r.rec,
+        r.sold,
+        r.period + ' يوم',
+        r.conversion,
+        r.totalSat + '%',
+        r.remaining
+    ]);
+    
+    doc.autoTable({
+        head: [['المزرعة', 'مستلم', 'مبيع', 'مكوث', 'تحويل', 'إشباع', 'متبقي']],
+        body: tableData,
+        startY: 85,
+        styles: { font: 'helvetica', halign: 'center', fontSize: 10 },
+        headStyles: { fillColor: [26, 107, 74], textColor: 255, fontSize: 11 },
+        alternateRowStyles: { fillColor: [240, 247, 244] },
+        margin: { top: 85 }
+    });
+    
+    doc.save(`تقرير_المزارع_AI_${new Date().toLocaleDateString('ar-SA')}.pdf`);
+    showToast('تم إنشاء PDF!');
+}
+
+// Backup & Restore
+function backupData() {
+    const data = { version: '3.0', date: new Date().toISOString(), records };
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `farm_backup_ai_${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('تم حفظ النسخة الاحتياطية');
+}
+
+function restoreData() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    input.onchange = e => {
+        const file = e.target.files[0];
+        const reader = new FileReader();
+        reader.onload = event => {
+            try {
+                const data = JSON.parse(event.target.result);
+                records = data.records || data;
+                localStorage.setItem('farmRecords_v3', JSON.stringify(records));
+                updateAll();
+                generateInsights();
+                showToast('تم استرجاع البيانات بنجاح!');
+            } catch (err) {
+                showToast('ملف غير صالح', 'error');
+            }
+        };
+        reader.readAsText(file);
+    };
+    input.click();
+}
+
+function shareData() {
+    const totalRec = records.reduce((a, b) => a + b.rec, 0);
+    const totalSold = records.reduce((a, b) => a + b.sold, 0);
+    const avgSat = records.length ? Math.round(records.reduce((a, b) => a + b.totalSat, 0) / records.length) : 0;
+    
+    const text = `📊 تقرير يومية المزارع:
+    
+🐄 إجمالي مستلم: ${totalRec}
+💰 إجمالي مبيع: ${totalSold}
+🍽️ متوسط إشباع: ${avgSat}%
+📈 معدل التحويل: ${records.length ? (records.reduce((a, b) => a + parseFloat(b.conversion || 0), 0) / records.length).toFixed(2) : 0}
+
+تم الإنشاء بواسطة يومية المزارع AI Pro Max 🤖✨`;
+    
+    if (navigator.share) {
+        navigator.share({ title: 'يومية المزارع', text: text });
+    } else {
+        navigator.clipboard.writeText(text);
+        showToast('تم نسخ الملخص!');
+    }
+}
+
+function clearAllData() {
+    if (confirm('⚠️ هل أنت متأكد من مسح جميع البيانات؟')) {
+        if (confirm('تأكيد نهائي؟ لا يمكن التراجع!')) {
+            records = [];
+            localStorage.removeItem('farmRecords_v3');
+            updateAll();
+            showToast('تم مسح جميع البيانات', 'error');
+            closeSettings();
+        }
+    }
+}
+
+// Notifications
+function showNotifications() {
+    const insights = document.getElementById('insightsScroll');
+    if (insights) {
+        insights.scrollIntoView({ behavior: 'smooth' });
+    }
+    showToast('لديك ' + document.getElementById('notifBadge').textContent + ' إشعارات جديدة');
+}
+</script>
+
+</body>
+</html>
